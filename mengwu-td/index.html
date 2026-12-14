@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+  <title>萌屋守卫战 · 可爱 3D 塔防</title>
+  <link rel="icon" href="./assets/icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="萌屋守卫战 3D 场景"></canvas>
+    <!-- 3D 悬浮标签与战斗飘字层 -->
+    <div id="world-labels"></div>
+    <div id="float-layer"></div>
+
+    <!-- 局内 HUD -->
+    <div id="hud-root" class="hidden">
+      <div class="top-bar">
+        <div class="stat-pill" id="wave-pill">选房中 30s</div>
+        <div class="stat-pill boss-pill" id="boss-pill">👾 0/12</div>
+        <div class="stat-pill gold-pill" id="gold-pill">🪙 65</div>
+        <div class="stat-pill power-pill" id="power-pill">⚡ 0</div>
+      </div>
+      <div class="top-tools">
+        <button class="mini-btn" id="btn-speed">1×速度</button>
+        <button class="mini-btn" id="btn-mute">🔊</button>
+        <button class="mini-btn" id="btn-home">🏠大厅</button>
+        <div id="minimap" title="点击小地图查看其他房间"></div>
+      </div>
+
+      <div id="toast-banner" class="hidden"></div>
+
+      <!-- 选房提示条（不瞬移！引导玩家用摇杆亲自走进房间） -->
+      <div id="countdown-tip" class="hidden">
+        <div id="cd-tip-text">🏃 倒计时 <b id="cd-sec">30</b>s · 用下方摇杆走过门口，挑一间带免费神装的房间！</div>
+        <button id="btn-skip-cd" class="primary-btn small hidden">⚔️ 已锁好房门，立刻开战！</button>
+      </div>
+
+      <!-- 虚拟摇杆（选房阶段亲自走路！） -->
+      <div id="joystick-zone" class="hidden">
+        <div id="joystick-base"><div id="joystick-knob"></div></div>
+      </div>
+
+      <!-- 战斗底部技能 & 宠物粮 & 修门栏 -->
+      <div id="bottom-bar" class="hidden">
+        <button class="act-btn skill-btn" id="btn-skill-0"><span class="ico">⚡</span><span class="lbl">超频</span><span class="cd"></span></button>
+        <button class="act-btn skill-btn" id="btn-skill-1"><span class="ico">🏮</span><span class="lbl">照明弹</span><span class="cd"></span></button>
+        <button class="act-btn pet-btn" id="btn-feed-pet"><span class="ico">🦴</span><span class="lbl">喂粮 45金</span><span class="cd"></span></button>
+        <button class="act-btn repair-btn" id="btn-repair"><span class="ico">🔧</span><span class="lbl">修门</span><span class="cd"></span></button>
+        <button class="act-btn coop-btn hidden" id="btn-coop-gift"><span class="ico">💝</span><span class="lbl">送50金</span></button>
+      </div>
+    </div>
+
+    <!-- 5大分类建造菜单 -->
+    <div id="build-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>🔨 建造设施</h3>
+          <span class="modal-res" id="build-res-hint">🪙0 · ⚡0</span>
+          <button class="close-btn" id="close-build">✕</button>
+        </div>
+        <div class="tab-row" id="build-tabs"></div>
+        <div class="build-list" id="build-list"></div>
+      </div>
+    </div>
+
+    <!-- 升级 / 拆除弹窗 -->
+    <div id="upgrade-modal" class="modal hidden">
+      <div class="modal-card compact">
+        <div class="modal-head">
+          <h3 id="up-title">升级设施</h3>
+          <button class="close-btn" id="close-upgrade">✕</button>
+        </div>
+        <p id="up-desc" class="up-desc"></p>
+        <div class="up-actions">
+          <button id="btn-do-upgrade" class="primary-btn">⬆️ 升级</button>
+          <button id="btn-do-demolish" class="danger-btn hidden">🗑️ 拆除返还</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第一页：全屏精美封面页 -->
+    <div id="cover-screen">
+      <img class="cover-bg" src="./assets/cover_art.jpg" alt="萌屋守卫战封面">
+      <div class="cover-scrim"></div>
+      <div class="cover-top">
+        <div class="cover-badge">✨ 可爱 3D 萌屋塔防 · 6帧灵动动画</div>
+        <h1 class="cover-title">萌屋守卫战</h1>
+        <p class="cover-sub">6种户型 · Lv.15彩虹星耀炮 · 招财土豆 · 双人联机</p>
+      </div>
+      <div class="cover-bottom">
+        <div class="cover-save-pill" id="cover-save-info">🪙 600 金币 · 关卡 1-18 已就绪</div>
+        <button id="btn-enter-lobby" class="primary-btn cover-cta">▶ 点击进入萌屋</button>
+      </div>
+    </div>
+
+    <!-- 大厅主界面 -->
+    <div id="lobby" class="overlay hidden">
+      <div class="lobby-card">
+        <div class="lobby-header">
+          <div>
+            <h1>🏠 萌屋大厅</h1>
+            <p class="sub">选好角色、宠物与地图，走进走廊挑房间！</p>
+          </div>
+          <div class="wallet-badge">🪙 <span id="wallet-coins">600</span></div>
+        </div>
+
+        <!-- 可视化角色头像 & 昵称卡片 -->
+        <div class="hero-strip">
+          <img id="cur-char-img" class="hero-avatar" src="./assets/sprites/char_wanzi.png" alt="当前角色">
+          <div class="hero-meta">
+            <div class="nick-row">
+              <input id="input-nickname" type="text" maxlength="10" placeholder="输入你的昵称">
+              <span class="hero-title-pill" id="cur-char-title">粉龙守护者</span>
+            </div>
+            <div class="hero-pet-line">
+              <img id="cur-pet-img" class="pet-mini-img" src="./assets/sprites/pet_dog.png" alt="当前宠物">
+              <span id="cur-pet">🐶 守护小狗 Lv.1</span>
+              <span class="sep">·</span>
+              <span id="cur-skills">⚡超频 + 🏮照明弹</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 快捷角色选卡条（所见即所得） -->
+        <div class="char-quick-row" id="char-quick-row"></div>
+
+        <div class="mode-tabs">
+          <button class="mode-tab active" data-mode="level">🏰 关卡 1-18</button>
+          <button class="mode-tab" data-mode="gold">💰 赚钱模式</button>
+          <button class="mode-tab" data-mode="coop">📱 双人联机</button>
+        </div>
+
+        <div id="pane-level" class="mode-pane">
+          <div class="level-picker">
+            <button class="step-btn" id="lv-prev">◀</button>
+            <div class="lv-info">
+              <div class="lv-title" id="lv-title">第 1 关 · 温馨宿舍</div>
+              <div class="lv-sub" id="lv-sub">15波(每波30秒) · 奖励 🪙720</div>
+            </div>
+            <button class="step-btn" id="lv-next">▶</button>
+          </div>
+          <div class="gimmick-tag" id="lv-gimmick">✨ 地图加成：控制中心金币 +10%</div>
+          <div class="ai-row">
+            <span>🧸 AI 陪伴人数（Boss 只打有人的房）：</span>
+            <div class="ai-stepper">
+              <button class="mini-step" id="ai-minus">−</button>
+              <b id="ai-count-val">2</b>
+              <button class="mini-step" id="ai-plus">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pane-gold" class="mode-pane hidden">
+          <div id="gold-mode-list" class="gold-mode-list"></div>
+        </div>
+
+        <div id="pane-coop" class="mode-pane hidden">
+          <p class="coop-tip">Android 和 iPhone 打开同一网址，输入 4 位房间码即可各自选角色同玩！</p>
+          <div class="coop-row"><button id="btn-host-room" class="primary-btn small">✨ 创建 4 位房间</button></div>
+          <div class="coop-row">
+            <input id="input-room-code" type="tel" maxlength="4" placeholder="输入4位房间码">
+            <button id="btn-join-room" class="secondary-btn small">🔗 加入</button>
+          </div>
+          <div id="coop-status" class="coop-status">未连接（单人游玩时按上方人数生成 AI 陪伴者）</div>
+        </div>
+
+        <div class="lobby-actions">
+          <button id="btn-open-shop" class="secondary-btn">🛍️ 角色 / 宠物粮 / 7选2技能商店</button>
+          <button id="start" class="primary-btn big">▶ 走进走廊，开始守卫！</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 商店 & 配置弹窗 -->
+    <div id="shop-modal" class="modal hidden">
+      <div class="modal-card tall">
+        <div class="modal-head">
+          <h3>🛍️ 萌屋商店 (🪙 <span id="shop-coins">600</span>)</h3>
+          <button class="close-btn" id="close-shop">✕</button>
+        </div>
+        <div class="tab-row" id="shop-tabs">
+          <button class="tab-btn active" data-stab="chars">角色(6)</button>
+          <button class="tab-btn" data-stab="pets">宠物&粮</button>
+          <button class="tab-btn" data-stab="skills">技能(7选2)</button>
+          <button class="tab-btn" data-stab="items">永久装备</button>
+        </div>
+        <div id="shop-list" class="build-list"></div>
+      </div>
+    </div>
+
+    <!-- 结算弹窗 -->
+    <div id="result-modal" class="modal hidden">
+      <div class="modal-card compact center">
+        <h2 id="res-title">🎉 胜利通关！</h2>
+        <p id="res-reason" class="res-reason"></p>
+        <div class="res-stats" id="res-stats"></div>
+        <div class="up-actions">
+          <button id="btn-replay" class="primary-btn">🔄 再来一局</button>
+          <button id="btn-res-lobby" class="secondary-btn">🛍️ 回大厅逛商店</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./client.js"></script>
+</body>
+</html>

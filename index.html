@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <title>我的萌趣小游戏合集</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 24px 16px 40px;
+      background: linear-gradient(180deg, #2b2147 0%, #1a142c 100%);
+      color: #fff9fd; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 22px; }
+    header h1 { margin: 0; font-size: 26px; color: #ffe699; text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
+    header p { margin: 6px 0 0; font-size: 13px; color: #d9ccff; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .card {
+      display: flex; flex-direction: column; overflow: hidden; text-decoration: none; color: inherit;
+      background: #36295c; border: 2px solid #ffc2dc; border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45); transition: transform 0.16s ease;
+    }
+    .card:active { transform: scale(0.98); }
+    .thumb { width: 100%; height: 220px; object-fit: cover; object-position: center 30%; display: block; }
+    .body { padding: 14px 16px 16px; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: rgba(255, 224, 130, 0.18); color: #ffe082; border: 1px solid rgba(255, 224, 130, 0.5);
+    }
+    .body h2 { margin: 8px 0 4px; font-size: 20px; color: #fff8dc; }
+    .body p { margin: 0 0 12px; font-size: 12px; line-height: 1.55; color: #e6dcff; }
+    .cta {
+      display: block; width: 100%; text-align: center; padding: 11px; border-radius: 14px;
+      background: linear-gradient(135deg, #ff70a6, #ff9770); color: #fff; font-size: 15px; font-weight: 900;
+      box-shadow: 0 4px 14px rgba(255, 112, 166, 0.4);
+    }
+    footer { text-align: center; margin-top: 26px; font-size: 12px; color: rgba(255,255,255,0.45); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🎮 我的原创小游戏合集</h1>
+      <p>手机 & 电脑打开即玩 · 持续更新更多新游戏</p>
+    </header>
+    <div class="grid">
+      <a class="card" href="./mengwu-td/">
+        <img class="thumb" src="./mengwu-td/assets/cover_art.jpg" alt="萌屋守卫战">
+        <div class="body">
+          <span class="badge">🔥 可爱 3D 塔防 · 支持双人手机联机</span>
+          <h2>🏠 萌屋守卫战 3D精制版</h2>
+          <p>6种差异化户型、6帧灵动动画、Lv.15 彩虹星耀炮、招财赚钱土豆、星光照明弹、1–18关与3种赚钱模式！</p>
+          <span class="cta">▶ 立即开始游戏</span>
+        </div>
+      </a>
+    </div>
+    <footer>更多原创小游戏敬请期待 ✨</footer>
+  </div>
+</body>
+</html>
